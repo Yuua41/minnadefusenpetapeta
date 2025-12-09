@@ -6,51 +6,53 @@
     <meta http-equiv="X-UA-Compatible" content="ie=edge" />
     <title>みんなで付箋ペタペタ</title>
     <link rel="stylesheet" href="css/minnadefusenpeta.css" />
- 
   </head>
 
   <body>
     <header>
-    <h1>みんなで付箋ペタペタ</h1>
+      <h1>みんなで付箋ペタペタ</h1>
     </header>
     <!-- 入力場所を作成しよう -->
     <form>
       <fieldset>
         <legend>入力画面</legend>
-        <p>name</p>
-        <div><input type="text" id="name" /></div>
-        <p>text</p>
-        <div><textarea type="text" id="text"></textarea></div>
-        
-        <p>背景色</p>
-        <div class="color_select">
-          <div>
-            <select id="back_color">
-              <option value="#fff7c9">黄色</option>
-              <option value="#c0e4f2">水色</option>
-              <option value="#d2e7bf">緑色</option>
-              <option value="#f7c4d4">ピンク</option>
-              <option value="#e0bbe4">薄紫色</option>
-            </select>
+        <div>
+          <button type="button" id="toggle_form">入力画面を非表示</button>
+        </div>
+        <div id="form_content">
+          <div class="sendbox">
+            <div id="send">付箋を貼る</div>
           </div>
-          <div class="sample_color">
-            背景色のサンプル
+
+          <p>name</p>
+          <div><input type="text" id="name" /></div>
+          <p>text</p>
+          <div><textarea type="text" id="text"></textarea></div>
+
+          <p>背景色</p>
+          <div class="color_select">
+            <div>
+              <select id="back_color">
+                <option value="#fff7c9">黄色</option>
+                <option value="#c0e4f2">水色</option>
+                <option value="#d2e7bf">緑色</option>
+                <option value="#f7c4d4">ピンク</option>
+                <option value="#e0bbe4">薄紫色</option>
+              </select>
+            </div>
+            <div class="sample_color">背景色のサンプル</div>
           </div>
+        </div>
       </fieldset>
     </form>
-        <div class="buttons">
-          <div>
-          <button type="button" id="send">送信</button>
-          </div>
-          <div>
-          <button type="button" id="delete_one">1件削除</button>
-          </div>
-          <div>
-          <button type="button" id="delete_all">全消し</button>
-          </div>
-
-        </div>
-
+    <div class="buttons">
+      <div>
+        <button type="button" id="delete_one">1件削除</button>
+      </div>
+      <div>
+        <button type="button" id="delete_all">全消し</button>
+      </div>
+    </div>
 
     <!-- データ出力場所 -->
     <ul id="fusenarea" class="area"></ul>
@@ -68,9 +70,20 @@
         const s = _d.getSeconds().toString().padStart(2, "0");
         return `${Y}/${m}/${d} ${H}:${i}:${s}`;
       }
-    </script>
 
-    
+      $("#toggle_form").on("click", function () {
+        // フォームの内容の表示/非表示を切り替える
+        $("#form_content").slideToggle(500); // slideToggleでアニメーションしながら切り替え
+
+        // ボタンのテキストを切り替える
+        const buttonText = $(this).text();
+        if (buttonText === "入力画面を非表示") {
+          $(this).text("入力画面を表示");
+        } else {
+          $(this).text("入力画面を非表示");
+        }
+      });
+    </script>
 
     <!-- 以下にfirebaseのコードを貼り付けよう -->
     <script type="module">
@@ -87,7 +100,7 @@
         query,
         orderBy,
         onSnapshot,
-        deleteDoc, 
+        deleteDoc,
         doc,
         getDocs,
       } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
@@ -107,8 +120,6 @@
       const app = initializeApp(firebaseConfig);
       const db = getFirestore(app);
 
-      
-
       // 「Firestore 形式のデータ」を入力して「配列形式のデータ」を出力する関数を追加する
       function chatDocuments(fireStoreDocs) {
         const documents = [];
@@ -123,31 +134,33 @@
       }
 
       function escapeHTML(str) {
-      if (typeof str !== 'string') return str;
-      return str.replace(/[&<>"']/g, function(match) {
-        const escape = {
-          '&': '&amp;',
-          '<': '&lt;',
-          '>': '&gt;',
-          '"': '&quot;',
-          "'": '&#39;'
-        };
-        return escape[match];
+        if (typeof str !== "string") return str;
+        return str.replace(/[&<>"']/g, function (match) {
+          const escape = {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;",
+          };
+          return escape[match];
         });
-        }
+      }
 
       // 「配列形式にしたチャットのデータ」を入力して「表示用のタグにいれて」出力する関数を追加する
-        function chatElements(chatDocuments) {
-          const elements = [];
-          chatDocuments.forEach(function (document) {
-      
-      // エスケープ処理を適用
-        const safeName = escapeHTML(document.data.name);
-        const safeText = escapeHTML(document.data.text);
+      function chatElements(chatDocuments) {
+        const elements = [];
+        chatDocuments.forEach(function (document) {
+          // エスケープ処理を適用
+          const safeName = escapeHTML(document.data.name);
+          const safeText = escapeHTML(document.data.text);
+          const safeColor = escapeHTML(document.data.back_color);
 
-      // 背景色を入れておく
-        elements.push(`
-        <div class=fusen id="${document.id}" style="background-color: ${document.data.back_color};">
+          // 背景色を入れておく
+          elements.push(`
+        <div class="fusen" id="${
+          document.id
+        }" style="background-color: ${document.data.back_color};">
         <div>
           ・${convertTimestampToDatetime(document.data.time.seconds)}
         </div>
@@ -161,10 +174,9 @@
         return elements;
       }
 
-
-      $("#back_color").on("change", function() {
-      const selectedColor = $(this).val();
-      $(".sample_color").css("background-color", selectedColor);
+      $("#back_color").on("change", function () {
+        const selectedColor = $(this).val();
+        $(".sample_color").css("background-color", selectedColor);
       });
       // 初期表示として、最初のオプションの色を設定しておく
       $(".sample_color").css("background-color", $("#back_color").val());
@@ -207,76 +219,73 @@
 
       // 全消し用
       $("#delete_all").on("click", async function () {
-      if (confirm("全ての付箋を削除しますか？")) {
-      const querySnapshot = await getDocs(collection(db, "chat"));
-      // 取得した全てのドキュメントをループして削除
-        querySnapshot.forEach((document) => {
-        deleteDoc(doc(db, "chat", document.id));
-        });
+        if (confirm("本当に全ての付箋を削除しますか？")) {
+          const querySnapshot = await getDocs(collection(db, "chat"));
+          // 取得した全てのドキュメントをループして削除
+          querySnapshot.forEach((document) => {
+            deleteDoc(doc(db, "chat", document.id));
+          });
         }
       });
 
       // 1件削除用
       // 現在選択されている付箋のIDを保持する変数
-let selectedFusenId = null; 
+      let selectedFusenId = null;
 
-// 1. 付箋をクリックした時の処理（データ表示処理 (onSnapshot) の後に追加）
-function applyFusenClickHandlers() {
-    $("#fusenarea").off('click', '.fusen'); // 既存のイベントを解除
+      // 1. 付箋をクリックした時の処理（データ表示処理 (onSnapshot) の後に追加）
+      function applyFusenClickHandlers() {
+        $("#fusenarea").off("click", ".fusen"); // 既存のイベントを解除
 
-    $("#fusenarea").on("click", ".fusen", function() {
-        const clickedId = $(this).attr("id");
-        
-        $(".fusen").removeClass("selected");
-        if (selectedFusenId === clickedId) {
+        $("#fusenarea").on("click", ".fusen", function () {
+          const clickedId = $(this).attr("id");
+
+          $(".fusen").removeClass("selected");
+          if (selectedFusenId === clickedId) {
             // 既に選択されていたら解除
             selectedFusenId = null;
-        } else {
+          } else {
             // 新しく選択
             selectedFusenId = clickedId;
             $(this).addClass("selected");
-        }
-        
-        console.log("選択された付箋ID:", selectedFusenId);
-    });
-}
+          }
 
-// 2. onSnapshot内で付箋の描画後
-onSnapshot(q, (querySnapshot) => {
-    //既存のデータ取得・表示処理
-    const documents = chatDocuments(querySnapshot.docs);
-    const elements = chatElements(documents);
-    $("#fusenarea").html(elements);
-    
-    applyFusenClickHandlers();
-});
+          console.log("選択された付箋ID:", selectedFusenId);
+        });
+      }
 
+      // 2. onSnapshot内で付箋の描画後
+      onSnapshot(q, (querySnapshot) => {
+        //既存のデータ取得・表示処理
+        const documents = chatDocuments(querySnapshot.docs);
+        const elements = chatElements(documents);
+        $("#fusenarea").html(elements);
 
-// 3. 1件削除ボタンの処理
-$("#delete_one").on("click", function () {
-    if (selectedFusenId) {
-        if (confirm("選択した付箋を削除しますか？")) {
+        applyFusenClickHandlers();
+      });
+
+      // 3. 1件削除ボタンの処理
+      $("#delete_one").on("click", function () {
+        if (selectedFusenId) {
+          if (confirm("選択した付箋を削除しますか？")) {
             // Firestoreのドキュメント参照を作成
             const docRef = doc(db, "chat", selectedFusenId);
-            
+
             // 削除実行
             deleteDoc(docRef)
-                .then(() => {
-                    alert("付箋を削除しました。");
-                    selectedFusenId = null; // 削除後はIDをクリア
-                    $(".fusen").removeClass("selected"); // 選択状態を解除
-                })
-                .catch((error) => {
-                    console.error("削除エラー:", error);
-                    alert("削除に失敗しました。");
-                });
+              .then(() => {
+                alert("付箋を削除しました。");
+                selectedFusenId = null; // 削除後はIDをクリア
+                $(".fusen").removeClass("selected"); // 選択状態を解除
+              })
+              .catch((error) => {
+                console.error("削除エラー:", error);
+                alert("削除に失敗しました。");
+              });
+          }
+        } else {
+          alert("削除する付箋を選択してください。");
         }
-    } else {
-        alert("削除する付箋を選択してください。");
-    }
-});
-
-
+      });
     </script>
   </body>
 </html>

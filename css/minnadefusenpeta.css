@@ -4,7 +4,6 @@ body {
   text-align: left;
 }
 header {
-  background-color: #f0f0f0;
   border-bottom: 1px solid #ccc;
   text-align: center;
 }
@@ -15,6 +14,10 @@ main {
 
 form{
   margin: 15px;
+}
+
+fieldset{
+  background-color: aliceblue;
 }
 
 p{
@@ -99,4 +102,26 @@ button{
 /* 付箋の本文が表示される要素に適用 */
 .fusen_text, .fusen div:nth-child(3) p {
     white-space: pre-wrap; 
+}
+
+#send {
+  color: #fafafa;
+  font-size: 18px;
+  font-weight: bold;
+  background: #404040;
+  padding: 15px 100px;
+  display: inline-block;
+  text-decoration: none;
+  margin: 0px 50px;
+  
+}
+#send:hover {
+  border-radius: 12px;
+  background: #222222;
+  transform: scale(1.1);
+}
+
+.sendbox{
+  display: flex;
+  justify-content: right;
 }
